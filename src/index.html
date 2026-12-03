@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Habit Plan</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="timer.js"></script>
+  <script defer src="renderer.js"></script>
+  <script defer src="project.js"></script>
+  <script defer src="tabs.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <p class="sidebar-brand">Habit Plan</p>
+    <div role="tablist" aria-label="Workspace" aria-orientation="vertical">
+      <button class="sidebar-tab" type="button" role="tab" id="habits-tab" aria-selected="true" aria-controls="habits-panel">
+        <span class="sidebar-icon habits-icon" aria-hidden="true"></span>
+        Habits
+      </button>
+      <button class="sidebar-tab" type="button" role="tab" id="projects-tab" aria-selected="false" aria-controls="projects-panel" tabindex="-1">
+        <span class="sidebar-icon projects-icon" aria-hidden="true"></span>
+        Projects
+      </button>
+      <button class="sidebar-tab" type="button" role="tab" id="timer-tab" aria-selected="false" aria-controls="timer-panel" tabindex="-1">
+        <span class="sidebar-icon timer-icon" aria-hidden="true"></span>
+        Timer
+      </button>
+    </div>
+  </aside>
+  <main>
+    <div id="habits-panel" role="tabpanel" aria-labelledby="habits-tab">
+      <header>
+        <p id="date"></p>
+        <h1>Habits</h1>
+        <p id="progress" aria-live="polite"></p>
+      </header>
+      <form id="habit-form">
+        <label for="habit-name">New habit</label>
+        <div class="form-row">
+          <input id="habit-name" maxlength="80" required placeholder="e.g. Read for 15 minutes">
+          <select id="habit-priority" aria-label="Priority for new habit">
+            <option value="high">High</option>
+            <option value="normal" selected>Normal</option>
+            <option value="low">Low</option>
+          </select>
+          <select id="habit-frequency" aria-label="Schedule for new habit">
+            <option value="daily">Every day</option>
+            <option value="alternate">Every other day</option>
+          </select>
+          <button class="primary">Add habit</button>
+        </div>
+        <div id="habit-start-fields" hidden>
+          <label for="habit-start">First scheduled day</label>
+          <input class="text-field" id="habit-start" type="date" required disabled>
+        </div>
+      </form>
+      <section aria-labelledby="today">
+        <h2 id="today">Today's habits</h2>
+        <p id="empty">Add a habit to start tracking it today.</p>
+        <ul id="habits"></ul>
+      </section>
+      <section id="upcoming-habits-section" aria-labelledby="upcoming-habits-heading" hidden>
+        <h2 id="upcoming-habits-heading">Upcoming habits</h2>
+        <ul id="upcoming-habits"></ul>
+      </section>
+      <p id="error" role="alert"></p>
+      <p id="habit-time-feedback" role="status"></p>
+    </div>
+    <div id="projects-panel" role="tabpanel" aria-labelledby="projects-tab" hidden>
+      <div id="projects-home">
+        <h1>Projects</h1>
+        <form id="create-project-form">
+          <label for="new-project-name">New project name</label>
+          <div class="form-row">
+            <input class="text-field" id="new-project-name" maxlength="80" required>
+            <button class="primary">Create project</button>
+          </div>
+        </form>
+        <p id="projects-empty">Create a project to start planning.</p>
+        <ul id="project-folders" aria-label="Saved projects"></ul>
+      </div>
+      <div id="project-details" hidden>
+        <div class="form-row project-toolbar">
+          <button id="back-to-projects" type="button">All projects</button>
+          <button id="start-project-timer" type="button" class="primary">Start timer</button>
+        </div>
+        <h1 id="project-title" tabindex="-1"></h1>
+        <section class="project" aria-labelledby="project-heading">
+          <h2 id="project-heading">Project goal plan</h2>
+          <form id="project-form">
+            <label for="project-name">Project name</label>
+            <input class="text-field" id="project-name" maxlength="80" required>
+            <label for="project-goal">What do you want to achieve?</label>
+            <textarea class="text-field" id="project-goal" rows="3" maxlength="500"></textarea>
+            <label for="project-date">Target date (optional)</label>
+            <input class="text-field" id="project-date" type="date">
+            <button class="primary">Save plan</button>
+          </form>
+          <div id="project-milestones" hidden>
+            <h3>Milestones</h3>
+            <p id="project-progress" aria-live="polite"></p>
+            <form id="milestone-form">
+              <label for="milestone-name">New milestone</label>
+              <div class="form-row">
+                <input class="text-field" id="milestone-name" maxlength="120" required>
+                <button class="primary">Add milestone</button>
+              </div>
+            </form>
+            <ul id="milestones"></ul>
+            <template id="milestone-tasks">
+              <p class="task-progress" aria-live="polite"></p>
+              <ul class="task-list"></ul>
+              <form class="form-row">
+                <input class="text-field" aria-label="New task" placeholder="New task" maxlength="120" required>
+                <button class="primary">Add task</button>
+              </form>
+            </template>
+          </div>
+        </section>
+      </div>
+      <p id="project-status" role="status"></p>
+    </div>
+    <div id="timer-panel" role="tabpanel" aria-labelledby="timer-tab" hidden>
+      <h1>Timer</h1>
+      <form id="timer-form">
+        <label for="timer-target">What are you working on?</label>
+        <select id="timer-target" required></select>
+        <label for="timer-mode">Mode</label>
+        <select id="timer-mode">
+          <option value="countdown">Countdown</option>
+          <option value="stopwatch">Stopwatch</option>
+        </select>
+        <div id="timer-duration">
+          <label for="timer-minutes">Duration in minutes</label>
+          <input class="text-field" id="timer-minutes" type="number" min="1" max="1440" value="25" required>
+        </div>
+        <div class="form-row">
+          <button class="primary" id="timer-start">Start timer</button>
+          <button id="timer-stop" type="button" disabled>Stop and save time</button>
+        </div>
+      </form>
+      <p id="timer-countdown" role="timer" aria-label="Time remaining">25:00</p>
+      <p id="timer-status" role="status" tabindex="-1"></p>
+      <section aria-labelledby="timer-totals-heading">
+        <h2 id="timer-totals-heading">Total time spent</h2>
+        <p id="timer-empty">Add a habit or project to start tracking time.</p>
+        <ul id="timer-totals"></ul>
+      </section>
+      <section aria-labelledby="tracking-note">
+        <h2 id="tracking-note">Future tracking idea</h2>
+        <p>I’d like to automate time tracking by detecting running processes and recording which app, game, or browser page I’m actively using, so I can see how much time I spend on each.</p>
+      </section>
+    </div>
+  </main>
+  <dialog id="habit-time-dialog" aria-labelledby="habit-time-title">
+    <h2 id="habit-time-title">Log habit time</h2>
+    <p id="habit-time-name"></p>
+    <form id="habit-time-form">
+      <label for="habit-time-date">Date</label>
+      <input class="text-field" id="habit-time-date" type="date" required autofocus>
+      <p>Enter the manual time for this date. Timer sessions are counted separately.</p>
+      <div class="form-row habit-time-duration">
+        <div>
+          <label for="habit-time-hours">Hours</label>
+          <input class="text-field" id="habit-time-hours" type="number" min="0" max="24" step="1" required>
+        </div>
+        <div>
+          <label for="habit-time-minutes">Minutes</label>
+          <input class="text-field" id="habit-time-minutes" type="number" min="0" max="59" step="1" required>
+        </div>
+      </div>
+      <p id="habit-time-status" role="status"></p>
+      <div class="form-row">
+        <button class="primary">Save time</button>
+        <button id="cancel-habit-time" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="edit-habit-dialog" aria-labelledby="edit-habit-title">
+    <h2 id="edit-habit-title">Edit habit</h2>
+    <form id="edit-habit-form">
+      <label for="edit-habit-name">Habit name</label>
+      <input class="text-field" id="edit-habit-name" maxlength="80" required autofocus>
+      <label for="edit-habit-frequency">Frequency</label>
+      <select id="edit-habit-frequency">
+        <option value="daily">Every day</option>
+        <option value="alternate">Every other day</option>
+      </select>
+      <div id="edit-habit-start-fields" hidden>
+        <label for="edit-habit-start">First scheduled day</label>
+        <input class="text-field" id="edit-habit-start" type="date" required disabled>
+      </div>
+      <div class="habit-timer-preset-field">
+        <label for="edit-habit-timer-preset">Timer preset</label>
+        <select id="edit-habit-timer-preset">
+          <option value="">Use current timer settings</option>
+          <option value="stopwatch">Stopwatch</option>
+          <option value="5">5 minutes</option>
+          <option value="10">10 minutes</option>
+          <option value="15">15 minutes</option>
+          <option value="25">25 minutes</option>
+          <option value="30">30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">1 hour</option>
+          <option value="90">1 hour 30 minutes</option>
+          <option value="120">2 hours</option>
+        </select>
+      </div>
+      <p id="edit-habit-status" role="status"></p>
+      <div class="form-row">
+        <button class="primary">Save changes</button>
+        <button id="cancel-habit-edit" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="rename-milestone-dialog" aria-labelledby="rename-milestone-title">
+    <h2 id="rename-milestone-title">Rename milestone</h2>
+    <form id="rename-milestone-form">
+      <label for="rename-milestone-name">Milestone name</label>
+      <input class="text-field" id="rename-milestone-name" maxlength="120" required autofocus>
+      <p id="rename-milestone-status" role="status"></p>
+      <div class="form-row">
+        <button class="primary">Save name</button>
+        <button id="cancel-milestone-rename" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
