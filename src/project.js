@@ -23,9 +23,9 @@
   let renameIndex;
 
   try {
-    const saved = localStorage.getItem(storageKey);
+    const saved = appData.getItem(storageKey);
     if (saved === null) {
-      const previousPlan = JSON.parse(localStorage.getItem('habit-plan.project'));
+      const previousPlan = JSON.parse(appData.getItem('habit-plan.project'));
       if (previousPlan) projects = [previousPlan];
     } else {
       projects = JSON.parse(saved);
@@ -70,7 +70,7 @@
 
   function saveProjects(nextProjects, message) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(nextProjects));
+      appData.setItem(storageKey, JSON.stringify(nextProjects));
     } catch {
       status.textContent = 'Could not save your changes.';
       return false;

@@ -24,14 +24,14 @@
   let pendingAlert = false;
 
   try {
-    state = { ...state, ...JSON.parse(localStorage.getItem(storageKey)) };
+    state = { ...state, ...JSON.parse(appData.getItem(storageKey)) };
   } catch {
     status.textContent = 'Could not load saved timer data.';
   }
 
   function save(next, feedback = status) {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      appData.setItem(storageKey, JSON.stringify(next));
       state = next;
       return true;
     } catch {

@@ -6,11 +6,12 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "check": "node --check src/main.js && node --check src/renderer.js && node --check src/project.js && node --check src/tabs.js && node --check src/timer.js",
+    "check": "node --check src/main.js && node --check src/database.js && node --check src/preload.js && node --check src/storage.js && node --check src/renderer.js && node --check src/project.js && node --check src/tabs.js && node --check src/timer.js",
     "dev": "nodemon --watch src --ext js,html,css --exec electron ."
   },
   "devDependencies": {
     "electron": "44.7.0",
+    "electron-builder": "^26.18.0",
     "nodemon": "3.1.14"
   }
 }

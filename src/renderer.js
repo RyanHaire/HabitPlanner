@@ -23,7 +23,7 @@ function sortByPriority(entries) {
 
 let habits = [];
 try {
-  const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+  const saved = JSON.parse(appData.getItem(storageKey) ?? '[]');
   habits = sortByPriority(saved.map((habit, index) => ({ ...habit, id: habit.id ?? `saved-${index}` })));
 } catch {
   error.textContent = 'Saved habits could not be loaded.';
@@ -108,7 +108,7 @@ function publishHabitTargets() {
 function save(nextHabits) {
   const sorted = sortByPriority(nextHabits);
   try {
-    localStorage.setItem(storageKey, JSON.stringify(sorted));
+    appData.setItem(storageKey, JSON.stringify(sorted));
   } catch {
     error.textContent = 'Could not save your changes.';
     render();
